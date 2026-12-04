@@ -74,6 +74,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <section id="signin" class="panel" aria-labelledby="h-signin">
     <h2 id="h-signin" style="margin-top:0">Open the door</h2>
     <p>Open the door with the link in your text. It is yours alone; tap it once on this phone and the door remembers you. No password.</p>
+    <label for="pasteLink">Paste the link from your text</label><input id="pasteLink" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+    <div class="row" style="margin-top:10px"><button id="pasteOpen" type="button">Open</button></div>
     <p class="err" id="signErr" role="alert"></p>
     <details><summary>No link? Another way in</summary>
     <p>Type your email. If it is on the door's list, a code comes to it.</p>
@@ -87,6 +89,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <section class="panel" aria-labelledby="h-notices">
       <h2 id="h-notices" style="margin-top:0">Notices</h2>
       <p>When someone feeds the beast, backs a horse, enters a new one, or a horse really moves. You pick what reaches you.</p>
+      <p id="iosNotices" class="hidden">On an iPhone, notices come through the Home Screen icon. Tap Share, then Add to Home Screen, open The Door from the icon, paste your link once, then pick a setting here.</p>
       <div class="row" id="modes" role="group" aria-label="What reaches you">
         <button type="button" class="soft" data-mode="everything">Everything</button>
         <button type="button" class="soft" data-mode="backed">Only horses I back</button>

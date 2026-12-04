@@ -15,7 +15,7 @@
   // ---------- installable ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (isIOS && !standalone) $("#install").classList.remove("hidden");
 
   // ---------- auth: emailed one-time code, no password ----------
@@ -52,6 +52,14 @@
   }
   function signOut() { session = null; link = null; try { localStorage.removeItem(SKEY); localStorage.removeItem(LKEY); } catch (e) {} $("#inside").classList.add("hidden"); $("#feedbar").classList.add("hidden"); $("#signin").classList.remove("hidden"); }
   $("#signout").onclick = signOut;
+  // the same sign-in as the link, for a Home Screen icon that does not share Safari's storage: paste the whole link or just the part after #t=
+  $("#pasteOpen").onclick = async () => {
+    const v = $("#pasteLink").value.trim(), mm = /(?:#t=)?([A-Za-z0-9_-]{20,})\s*$/.exec(v);
+    $("#signErr").textContent = "";
+    if (!mm) { $("#signErr").textContent = "That does not look like the door's link. Paste the whole link from your text."; return; }
+    link = mm[1]; try { localStorage.setItem(LKEY, link); } catch (e) {}
+    $("#pasteLink").value = ""; await load();
+  };
 
   // ---------- render ----------
   const fmt = t => { try { return new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
@@ -100,6 +108,8 @@
     log.forEach(l => rl.append(h("li", { class: "k-" + l.k }, h("span", { class: "kind", text: l.k }), h("span", { class: "when", text: l.when }), h("span", { text: l.s }))));
     if (!log.length) rl.append(h("li", { text: "Nothing yet." }));
     $$("#modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === data.mode)));
+    const iosOutside = isIOS && !standalone;
+    $("#iosNotices").classList.toggle("hidden", !iosOutside); $("#modes").classList.toggle("hidden", iosOutside); $("#pushState").classList.toggle("hidden", iosOutside);
     pushState();
   }
   function turn(el) {
