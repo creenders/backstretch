@@ -1,7 +1,7 @@
 // The door's service worker: shows a notice when one arrives, and opens the door when it is tapped.
 // It caches only the shell (no facts), so the door opens fast from the Home Screen.
 const SHELL = ["./", "index.html", "art.js", "door.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open("door-shell-v3").then(c => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener("install", e => { e.waitUntil(caches.open("door-shell-v4").then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);

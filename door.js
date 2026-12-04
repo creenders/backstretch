@@ -50,7 +50,7 @@
     if (r.status === 403) { const wasLink = !!link; signOut(); if (wasLink) $("#signErr").textContent = "This link no longer opens the door. Ask Collin for a fresh one."; throw new Error("not on the list"); }
     if (!r.ok) throw new Error(j.error || "failed"); return j;
   }
-  function signOut() { session = null; link = null; try { localStorage.removeItem(SKEY); localStorage.removeItem(LKEY); } catch (e) {} $("#inside").classList.add("hidden"); $("#feedbar").classList.add("hidden"); $("#signin").classList.remove("hidden"); }
+  function signOut() { session = null; link = null; try { localStorage.removeItem(SKEY); localStorage.removeItem(LKEY); } catch (e) {} $("#inside").classList.add("hidden"); $("#feedbar").classList.add("hidden"); $("#signin").classList.remove("hidden"); data = null; $("#hello").textContent = "The race, the gate and the beast. Sign in to see them."; ["#race", "#yourmove", "#gate", "#roundlog", "#eaten", "#lastNotice"].forEach(q => { const e = $(q); if (e) e.textContent = ""; }); }
   $("#signout").onclick = signOut;
   // the same sign-in as the link, for a Home Screen icon that does not share Safari's storage: paste the whole link or just the part after #t=
   $("#pasteOpen").onclick = async () => {
