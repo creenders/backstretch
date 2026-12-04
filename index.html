@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17202e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The Door">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>The Door</title>
+<style>
+:root{--ink:#17202e;--stock:#f5eedc;--gold:#e9b949;--blue:#1b4a92;--mute:#5b6576}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--ink);color:var(--stock)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.02em}h2{font-size:19px;margin:26px 0 8px}
+.sub{opacity:.75;margin:0 0 12px}
+.panel{background:#1f2a3b;border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid #9db2cf;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:700;border-radius:10px;border:0;padding:11px 14px;min-height:44px;cursor:pointer;background:var(--gold);color:var(--ink)}
+button.soft{background:transparent;border:2px solid #9db2cf;color:var(--stock)}
+button[aria-pressed="true"]{background:var(--stock);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.horse{background:var(--stock);color:var(--ink);border-radius:14px;padding:14px;margin:12px 0;border-top:6px solid var(--blue)}
+.horse.moved{border-top-color:var(--gold)}
+.horse .tag{font:700 12px ui-monospace,Menlo,monospace;text-transform:uppercase;color:var(--blue)}
+.horse h3{margin:2px 0 6px;font-size:20px}
+.horse dl{margin:0}.horse dt{font:700 11px ui-monospace,Menlo,monospace;text-transform:uppercase;color:#2c6e49;margin-top:8px}.horse dd{margin:2px 0 0}
+.badge{display:inline-block;font:700 11px ui-monospace,Menlo,monospace;padding:3px 6px;border-radius:4px;border:1px dashed var(--mute);color:var(--mute)}
+.badge.yes{border:1px solid #a87d12;color:#a87d12}
+.horse button{margin-top:10px}.horse button.soft{border-color:var(--ink);color:var(--ink)}
+.horse .fedlist{font-size:14px;margin-top:8px;border-top:1px dashed #b9b09a;padding-top:6px}
+.steps{counter-reset:s;padding:0;list-style:none}.steps li{counter-increment:s;margin:8px 0;padding-left:34px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:800;text-align:center;line-height:24px}
+.err{color:#ff9d8a;min-height:1.2em}.ok{color:#8fe0b5}
+.hidden{display:none!important}
+.feedbar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--ink) 30%)}
+.feedbar button{width:100%;max-width:720px;display:block;margin:0 auto;font-size:18px;background:#c4421a;color:#fff}
+dialog{border:0;border-radius:16px;padding:16px;max-width:560px;width:calc(100% - 20px);background:var(--stock);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.log{font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;opacity:.85}
+.gate .e{border:2px dashed #9db2cf;border-radius:12px;padding:10px;margin:8px 0}
+/* craft from the first version: blueprint art strip, turn-over cards, the round log */
+.horse{position:relative;transition:transform .16s ease-in}.horse.turning{transform:perspective(900px) rotateY(88deg)}.horse.landing{transform:perspective(900px) rotateY(-6deg)}
+.horse[data-side="front"] .back,.horse[data-side="back"] .front{display:none}
+.horse .art{background:var(--blue);border-radius:10px;margin:-2px -2px 10px;padding:6px;background-image:linear-gradient(rgba(207,227,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(207,227,255,.08) 1px,transparent 1px);background-size:16px 16px}
+.horse .art:empty{display:none}.horse .art svg{display:block;width:100%;height:auto}
+.horse .back h4{font:700 12px ui-monospace,Menlo,monospace;text-transform:uppercase;color:#2c6e49;margin:12px 0 4px}.horse .back li{margin:6px 0}.horse .back small{color:var(--mute)}
+.horse button.flip{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.matter{background:#fff8e6;color:var(--ink);border-radius:14px;padding:14px;margin:12px 0;border-left:8px solid #c4421a}
+.matter.answered{border-left-color:#2c6e49}.matter .tag{font:700 12px ui-monospace,Menlo,monospace;text-transform:uppercase;color:#c4421a}
+.matter h3{margin:4px 0 6px;font-size:19px}.matter .ask{font-weight:700}
+.matter button.letter{border-color:var(--ink);color:var(--ink);text-align:left}.matter button.letter[aria-pressed="true"]{background:var(--ink);color:var(--stock)}
+.matter .withc{margin-top:10px;font-size:14px;border-top:1px dashed #b9b09a;padding-top:6px;color:#4a4f5a}
+.roundlog{list-style:none;padding:0;margin:0}.roundlog li{display:grid;grid-template-columns:72px 120px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #2c3a52;font-size:14px}
+.roundlog .kind{font:700 11px ui-monospace,Menlo,monospace;text-transform:uppercase;padding:2px 5px;border-radius:4px;align-self:start;text-align:center;border:1px solid #9db2cf}
+.roundlog .k-moved .kind{background:var(--gold);color:var(--ink);border-color:var(--gold)}.roundlog .when{opacity:.7}
+@media (max-width:480px){.roundlog li{grid-template-columns:64px 1fr}.roundlog .when{grid-column:2}.roundlog li>span:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>The Door</h1><p class="sub" id="hello">The race, the gate and the beast. Sign in to see them.</p></header>
+
+  <section id="install" class="panel hidden" aria-labelledby="h-install">
+    <h2 id="h-install" style="margin-top:0">Put the door on your Home Screen</h2>
+    <p>Your iPhone only sends notices to a page that lives on the Home Screen. Two steps:</p>
+    <ol class="steps"><li>Tap the Share button at the bottom of Safari (the square with the arrow).</li><li>Tap <b>Add to Home Screen</b>, then open the door from its new icon and sign in there.</li></ol>
+  </section>
+
+  <section id="signin" class="panel" aria-labelledby="h-signin">
+    <h2 id="h-signin" style="margin-top:0">Open the door</h2>
+    <p>Open the door with the link in your text. It is yours alone; tap it once on this phone and the door remembers you. No password.</p>
+    <p class="err" id="signErr" role="alert"></p>
+    <details><summary>No link? Another way in</summary>
+    <p>Type your email. If it is on the door's list, a code comes to it.</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email">
+    <div class="row" style="margin-top:10px"><button id="sendCode" type="button">Send me a code</button><button id="haveCode" class="soft" type="button">I have a code</button></div>
+    <div id="codeBox" class="hidden"><label for="code">The code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><div class="row" style="margin-top:10px"><button id="verify" type="button">Open the door</button></div></div>
+    </details>
+  </section>
+
+  <main id="inside" class="hidden">
+    <section class="panel" aria-labelledby="h-notices">
+      <h2 id="h-notices" style="margin-top:0">Notices</h2>
+      <p>When someone feeds the beast, backs a horse, enters a new one, or a horse really moves. You pick what reaches you.</p>
+      <div class="row" id="modes" role="group" aria-label="What reaches you">
+        <button type="button" class="soft" data-mode="everything">Everything</button>
+        <button type="button" class="soft" data-mode="backed">Only horses I back</button>
+        <button type="button" class="soft" data-mode="new_horses">New horses</button>
+        <button type="button" class="soft" data-mode="evening">One evening card</button>
+        <button type="button" class="soft" data-mode="off">Off</button>
+      </div>
+      <p id="pushState" class="sub" style="margin-top:8px"></p>
+      <div id="lastNotice" class="log"></div>
+    </section>
+
+    <section aria-labelledby="h-ym"><h2 id="h-ym">Your move</h2>
+    <p class="sub" id="ymNote"></p>
+    <div id="yourmove"></div></section>
+
+    <h2>The race</h2>
+    <p class="sub" id="raceNote"></p>
+    <div id="race"></div>
+
+    <h2>The gate</h2>
+    <p class="sub">New horses you or the others want in the race. The Desk sizes each one; this page never gives an entered horse a figure.</p>
+    <button id="enterBtn" type="button" class="soft">Enter a horse</button>
+    <div id="gate" class="gate"></div>
+
+    <h2>The round log</h2>
+    <p class="sub">Real moves are gold. Fed and entered are what people brought; they move nothing until the Desk checks them.</p>
+    <ol id="roundlog" class="roundlog"></ol>
+
+    <h2>What the beast has eaten</h2>
+    <div id="eaten" class="log"></div>
+    <p><button id="signout" class="soft" type="button">Sign out</button></p>
+  </main>
+</div>
+
+<div class="feedbar hidden" id="feedbar"><button id="feedBtn" type="button">Feed the beast</button></div>
+
+<dialog id="feedDlg">
+  <h2 style="margin-top:0">Feed the beast</h2>
+  <label for="fHorse">Toward which horse</label><select id="fHorse"></select>
+  <label for="fKind">What it is</label>
+  <select id="fKind"><option>A fact</option><option>A name</option><option>A call I'll make</option><option>An hour I'll give</option><option>A no</option><option>Call me</option></select>
+  <label for="fText">Your line</label><textarea id="fText" rows="3" maxlength="1200"></textarea>
+  <p class="err" id="fErr"></p>
+  <div class="row"><button id="fSend" type="button">Feed it</button><button class="soft" style="color:var(--ink);border-color:var(--ink)" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+</dialog>
+
+<dialog id="enterDlg">
+  <h2 style="margin-top:0">Enter a horse</h2>
+  <label for="eWhat">What it is</label><input id="eWhat" maxlength="200">
+  <label for="eWhy">Why it could run</label><textarea id="eWhy" rows="2" maxlength="800"></textarea>
+  <label for="eKnow">What you know</label><textarea id="eKnow" rows="2" maxlength="800"></textarea>
+  <label for="eHelp">Who could help</label><input id="eHelp" maxlength="200">
+  <p class="err" id="eErr"></p>
+  <div class="row"><button id="eSend" type="button">Send it to the gate</button><button class="soft" style="color:var(--ink);border-color:var(--ink)" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="art.js"></script>
+<script src="door.js"></script>
+</body>
+</html>
